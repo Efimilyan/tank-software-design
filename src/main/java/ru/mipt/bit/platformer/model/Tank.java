@@ -7,9 +7,11 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
 
     private final Gun gun;
     private final GridMovement movement;
+    private final TankStateTransition stateTransition;
     private Direction direction = Direction.RIGHT;
     private final Health health;
     private TankState state;
+
 
     public Tank(GridPosition coordinates, float movementSpeed) {
         this(coordinates, movementSpeed, DEFAULT_HEALTH);
@@ -20,9 +22,16 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
     }
 
     public Tank(GridPosition coordinates, float movementSpeed, int health, Gun gun) {
+        this(coordinates, movementSpeed, health, gun,
+                (current, fraction) -> DamageState.forHealth(fraction));
+    }
+
+    public Tank(GridPosition coordinates, float movementSpeed, int health, Gun gun,
+                TankStateTransition stateTransition) {
         this.gun = gun;
         this.movement = new GridMovement(coordinates, movementSpeed);
         this.health = new Health(health);
+        this.stateTransition = stateTransition;
         this.state = DamageState.forHealth(this.health.remainingFraction());
     }
 
@@ -87,7 +96,7 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
 
     public void takeDamage(int damage) {
         health.takeDamage(damage);
-        state = DamageState.forHealth(health.remainingFraction());
+        state = stateTransition.afterDamage(state, health.remainingFraction());
     }
 
     @Override

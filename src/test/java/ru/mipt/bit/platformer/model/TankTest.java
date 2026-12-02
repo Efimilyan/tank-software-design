@@ -253,7 +253,21 @@ class TankTest {
 
         assertTrue(gun.shots.isEmpty());
     }
+    @Test
+    void customTransitionCanDisableShootingAfterHit() {
+        RecordingGun gun = new RecordingGun();
+        Tank tank = new Tank(new GridPosition(1, 1), SPEED, 10, gun,
+                (current, fraction) -> DamageState.HEAVY);
 
+        tank.shoot();
+        assertEquals(1, gun.shots.size());
+
+        tank.hit(1);
+        tank.shoot();
+
+        assertEquals(9, tank.getHealth());
+        assertEquals(1, gun.shots.size());
+    }
     @Test
     void tankSlowsDownWhenHitInTheMiddleOfMovement() {
         Tank tank = new Tank(new GridPosition(1, 1), SPEED, 10);
