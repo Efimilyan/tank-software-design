@@ -5,6 +5,10 @@ public class Health {
     private int current;
 
     public Health(int max) {
+        if (max <= 0) {
+            throw new IllegalArgumentException(
+                    "Здоровье должно быть >0");
+        }
         this.max = max;
         this.current = max;
     }
@@ -22,6 +26,10 @@ public class Health {
 
     public int getCurrent() {
         return current;
+    }
+
+    public float remainingFraction() {
+        return (float) current / max;
     }
 
     public int getMax() {

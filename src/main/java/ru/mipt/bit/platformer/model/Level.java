@@ -10,7 +10,8 @@ import java.util.Set;
 
 public class Level implements GameObject {
     private final Set<GameObject> objects = new LinkedHashSet<>();
-    private final List<LevelListener> listeners = new ArrayList<>();
+    private final Set<LevelListener> listeners =
+            new LinkedHashSet<>();
 
     public void subscribe(LevelListener listener) {
         listeners.add(listener);

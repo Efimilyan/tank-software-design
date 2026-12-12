@@ -7,8 +7,11 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
 
     private final Gun gun;
     private final GridMovement movement;
+    private final TankStateTransition stateTransition;
     private Direction direction = Direction.RIGHT;
     private final Health health;
+    private TankState state;
+
 
     public Tank(GridPosition coordinates, float movementSpeed) {
         this(coordinates, movementSpeed, DEFAULT_HEALTH);
@@ -19,10 +22,17 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
     }
 
     public Tank(GridPosition coordinates, float movementSpeed, int health, Gun gun) {
+        this(coordinates, movementSpeed, health, gun,
+                (current, fraction) -> DamageState.forHealth(fraction));
+    }
+
+    public Tank(GridPosition coordinates, float movementSpeed, int health, Gun gun,
+                TankStateTransition stateTransition) {
         this.gun = gun;
         this.movement = new GridMovement(coordinates, movementSpeed);
         this.health = new Health(health);
-
+        this.stateTransition = stateTransition;
+        this.state = DamageState.forHealth(this.health.remainingFraction());
     }
 
     public void move(Direction direction, CollisionChecker collisionChecker) {
@@ -35,13 +45,15 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
         }
     }
     public void shoot() {
-        gun.fire(direction.shift(movement.getCurrent()), direction, this);
+        if (state.canShoot()) {
+            gun.fire(direction.shift(movement.getCurrent()), direction, this);
+        }
     }
 
     @Override
     public void update(float deltaTime) {
-        gun.update(deltaTime);
-        movement.update(deltaTime);
+        gun.update(deltaTime * state.reloadSpeedFactor());
+        movement.update(deltaTime * state.movementSpeedFactor());
     }
 
     @Override
@@ -84,6 +96,7 @@ public class Tank implements GameObject, Blocking, Movable, HasHealth {
 
     public void takeDamage(int damage) {
         health.takeDamage(damage);
+        state = stateTransition.afterDamage(state, health.remainingFraction());
     }
 
     @Override
